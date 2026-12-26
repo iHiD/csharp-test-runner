@@ -41,13 +41,22 @@ if [ -n "${INTEROP_CALLS}" ]; then
     printf '@launched\t0\t{"features":{"tests":["results_per_test","task_ids"],"programs":["stdout","executed_lines"]}}\n' >&3
 fi
 
-# The extra targets file makes the build rewrite the compiled program, so that it reports each line of Program.cs.
-# The build's own long-lived processes must not inherit the pipe, so it is closed for them.
-if ! build_output=$(dotnet build "${project}" --nologo --verbosity quiet --output .build \
+# Everything the build writes goes to a folder of its own, so the input folder is only read.
+# The folder is named after the input folder, so a second run of the same program finds nothing to compile.
+build_dir="${TMPDIR:-/tmp}/run-program$(pwd -P)"
+
+# By default a build leaves an MSBuild process and a compiler server running for the next build.
+# These settings turn both off, so that no process outlives this script.
+export MSBUILDDISABLENODEREUSE=1
+export DOTNET_CLI_USE_MSBUILD_SERVER=0
+
+# The extra targets file makes the build rewrite the compiled program, so that it reports each line of Program.cs
+if ! build_output=$(dotnet build "${project}" --nologo --verbosity quiet --output "${build_dir}/bin" \
+    -p:BaseIntermediateOutputPath="${build_dir}/obj/" -p:UseSharedCompilation=false \
     -p:CustomAfterMicrosoftCommonTargets="${line_trace_dir}/LineTrace.targets" \
     -p:LineTraceFile="$(pwd -P)/Program.cs" 2>&1 3>&-); then
     echo "${build_output}" >&2
     exit 1
 fi
 
-exec dotnet ".build/$(basename "${project}" .csproj).dll"
+exec dotnet "${build_dir}/bin/$(basename "${project}" .csproj).dll"

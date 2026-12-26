@@ -30,9 +30,19 @@ if [ -z "${project}" ]; then
     exit 1
 fi
 
-if ! build_output=$(dotnet build "${project}" --nologo --verbosity quiet --output .build 2>&1); then
+# Everything the build writes goes to a folder of its own, so the input folder is only read.
+# The folder is named after the input folder, so a second run of the same program finds nothing to compile.
+build_dir="${TMPDIR:-/tmp}/run-program$(pwd -P)"
+
+# By default a build leaves an MSBuild process and a compiler server running for the next build.
+# These settings turn both off, so that no process outlives this script.
+export MSBUILDDISABLENODEREUSE=1
+export DOTNET_CLI_USE_MSBUILD_SERVER=0
+
+if ! build_output=$(dotnet build "${project}" --nologo --verbosity quiet --output "${build_dir}/bin" \
+    -p:BaseIntermediateOutputPath="${build_dir}/obj/" -p:UseSharedCompilation=false 2>&1); then
     echo "${build_output}" >&2
     exit 1
 fi
 
-exec dotnet ".build/$(basename "${project}" .csproj).dll"
+exec dotnet "${build_dir}/bin/$(basename "${project}" .csproj).dll"

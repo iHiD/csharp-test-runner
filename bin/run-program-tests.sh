@@ -1,9 +1,10 @@
 #!/usr/bin/env sh
 
 # Synopsis:
-# Test bin/run-program.sh by running it against each program in program-tests/,
-# with a stand-in for the caller on the other end of the two named pipes.
-# The stand-in answers every call with "ok".
+# Test bin/build-program.sh and bin/run-program.sh on each program in program-tests/.
+# Each program is copied to /tmp and built once. A program with an expected_calls.txt file
+# is then run, with a stand-in for the caller on the other end of the two named pipes.
+# The stand-in answers every call with "ok". A program without that file must fail to build.
 
 # Output:
 # Outputs the diff of the expected calls against the calls that the stand-in received.
@@ -17,6 +18,27 @@ for test_dir in program-tests/*; do
     test_dir_name=$(basename "${test_dir}")
     work_dir=$(mktemp -d)
     cp -R "${test_dir}" "${work_dir}/program"
+
+    bin/build-program.sh "${work_dir}/program" 2>"${work_dir}/build.txt"
+    build_exit_code=$?
+
+    if [ ! -f "${test_dir}/expected_calls.txt" ]; then
+        echo "${test_dir_name}: checking that the build fails with the error on its line"
+        if [ "${build_exit_code}" -eq 0 ] || ! grep -q '^Program.cs(1,1): error' "${work_dir}/build.txt"; then
+            echo "${test_dir_name}: the build exited with ${build_exit_code} and printed:"
+            cat "${work_dir}/build.txt"
+            exit_code=1
+        fi
+        continue
+    fi
+
+    if [ "${build_exit_code}" -ne 0 ]; then
+        echo "${test_dir_name}: the build exited with ${build_exit_code} and printed:"
+        cat "${work_dir}/build.txt"
+        exit_code=1
+        continue
+    fi
+
     mkfifo "${work_dir}/calls" "${work_dir}/replies"
 
     # Opening both pipes for reading and writing means that neither open waits for the program

@@ -65,7 +65,7 @@ If the track changes an exercise's `.csproj` (for example to bump a package vers
 The folder holds the program's source files and one project file.
 The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named pipes before it starts the script.
 The program inherits them, and its library uses them to send each call to the caller and read the reply.
-The build writes to a folder under `/tmp`, so the input folder is only read.
+The script copies the folder to `/tmp` and builds the copy, so the input folder is only read.
 It leaves no process running when it ends.
 The program's output, error output and exit code are passed on unchanged.
 If the program doesn't build, the compiler's errors go to the error output and the exit code is 1.

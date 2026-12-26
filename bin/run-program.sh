@@ -41,6 +41,7 @@ fi
 # the same program finds nothing to compile.
 build_dir="${TMPDIR:-/tmp}/run-program${input_dir}"
 mkdir -p "${build_dir}"
+build_dir=$(cd "${build_dir}" && pwd -P)
 find . -mindepth 1 -maxdepth 1 ! -name bin ! -name obj ! -name '.*' -exec cp -Rp {} "${build_dir}/" \;
 
 project=$(find "${build_dir}" -maxdepth 1 -name '*.csproj' | head -n 1)

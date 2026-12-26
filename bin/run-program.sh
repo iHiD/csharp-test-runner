@@ -43,9 +43,11 @@ fi
 export MSBUILDDISABLENODEREUSE=1
 export DOTNET_CLI_USE_MSBUILD_SERVER=0
 
+# PathMap makes the program's stack traces name the files in the input folder, and the compiler's
+# errors are changed to do the same.
 if ! build_output=$(dotnet build "${project}" --nologo --verbosity quiet --output "${build_dir}/.build" \
-    -p:UseSharedCompilation=false 2>&1); then
-    echo "${build_output}" >&2
+    -p:UseSharedCompilation=false -p:PathMap="${build_dir}=${input_dir}" 2>&1); then
+    echo "${build_output}" | sed "s|${build_dir}/|${input_dir}/|g" >&2
     exit 1
 fi
 

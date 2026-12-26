@@ -57,11 +57,13 @@ export DOTNET_CLI_USE_MSBUILD_SERVER=0
 
 # The extra targets file makes the build rewrite the compiled program, so that it reports each line of Program.cs.
 # The build doesn't need the pipe, so it is closed for it.
+# PathMap makes the program's stack traces name the files in the input folder, and the compiler's
+# errors are changed to do the same.
 if ! build_output=$(dotnet build "${project}" --nologo --verbosity quiet --output "${build_dir}/.build" \
-    -p:UseSharedCompilation=false \
+    -p:UseSharedCompilation=false -p:PathMap="${build_dir}=${input_dir}" \
     -p:CustomAfterMicrosoftCommonTargets="${line_trace_dir}/LineTrace.targets" \
-    -p:LineTraceFile="${build_dir}/Program.cs" 2>&1 3>&-); then
-    echo "${build_output}" >&2
+    -p:LineTraceFile="${build_dir}/Program.cs" -p:LineTraceFileName="${input_dir}/Program.cs" 2>&1 3>&-); then
+    echo "${build_output}" | sed "s|${build_dir}/|${input_dir}/|g" >&2
     exit 1
 fi
 

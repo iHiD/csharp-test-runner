@@ -16,13 +16,13 @@ internal sealed class MethodRewriter
     readonly TypeReference frameType;
     readonly FieldReference off;
     readonly MethodReference enter, enterFor, variable, captured, line, leave;
-    readonly string sourcePath;
+    readonly string sourceName;
     readonly string[] source;
 
-    internal MethodRewriter(ModuleDefinition module, ModuleDefinition runtime, string sourcePath)
+    internal MethodRewriter(ModuleDefinition module, ModuleDefinition runtime, string sourcePath, string sourceName)
     {
         this.module = module;
-        this.sourcePath = sourcePath;
+        this.sourceName = sourceName;
         source = File.ReadAllLines(sourcePath);
         var trace = runtime.GetType("LineTrace.Trace");
         MethodReference Import(string name) => module.ImportReference(trace.Methods.Single(m => m.Name == name));
@@ -34,7 +34,7 @@ internal sealed class MethodRewriter
     internal bool Rewrite(MethodDefinition method)
     {
         var points = method.DebugInformation.SequencePoints
-            .Where(p => !p.IsHidden && Path.GetFullPath(p.Document.Url) == sourcePath)
+            .Where(p => !p.IsHidden && p.Document.Url == sourceName)
             .ToDictionary(p => p.Offset);
         // The compiler writes some methods itself, such as a record's ToString and the two halves of
         // `{ get; set; }`. Lambdas and local functions are also marked as written by it, and their names start with "<".

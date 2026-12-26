@@ -9,7 +9,7 @@
     <ItemGroup>
       <LineTraceReferenceFolder Include="@(ReferencePath->'%(RootDir)%(Directory)')" />
     </ItemGroup>
-    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)LineTrace.Rewriter.dll&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(MSBuildThisFileDirectory)LineTrace.Runtime.dll&quot; &quot;$(LineTraceFile)&quot; @(LineTraceReferenceFolder->Distinct()->'&quot;%(Identity)&quot;', ' ')" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)LineTrace.Rewriter.dll&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(MSBuildThisFileDirectory)LineTrace.Runtime.dll&quot; &quot;$(LineTraceFile)&quot; &quot;$(LineTraceFileName)&quot; @(LineTraceReferenceFolder->Distinct()->'&quot;%(Identity)&quot;', ' ')" />
     <Touch Files="$(IntermediateOutputPath)LineTrace.stamp" AlwaysCreate="true" />
   </Target>
 </Project>

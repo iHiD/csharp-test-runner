@@ -68,6 +68,7 @@ COPY --from=build /usr/local/bin/ /usr/local/bin/
 COPY --from=build /root/.nuget/packages/ /root/.nuget/packages/
 
 COPY run.sh bin/
+COPY bin/run-program.sh bin/
 
 # Build a template project for each known project shape, for the runner's fast path.
 # The shapes and the build script are mounted for this step only, so that the image keeps

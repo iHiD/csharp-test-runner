@@ -59,6 +59,17 @@ If the track changes an exercise's `.csproj` (for example to bump a package vers
 1. Rebuild the image. The build log says `Built shape ...` for each shape, or `Skipping shape ...` if a template failed to build.
 1. Run an exercise with the new project file, and check that the runner does not print `Fast path not used: unknown project shape`.
 
+## Running a program
+
+`bin/run-program.sh <input-directory>` builds the program in a folder with `dotnet build` and runs it once.
+The folder holds the program's source files and one project file.
+The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named pipes before it starts the script.
+The program inherits them, and its library uses them to send each call to the caller and read the reply.
+The program's output, error output and exit code are passed on unchanged.
+If the program doesn't build, the compiler's errors go to the error output and the exit code is 1.
+
+`bin/run-program-tests-in-docker.sh` builds the image and runs each program in `program-tests/` this way, with a stand-in for the caller on the other end of the pipes.
+
 ### Scripts
 
 The scripts in this repository are written in PowerShell. As PowerShell is cross-platform nowadays, you can also install it on [Linux](https://docs.microsoft.com/en-us/powershell/scripting/install/installing-powershell-core-on-linux?view=powershell-6) and [macOS](https://docs.microsoft.com/en-us/powershell/scripting/install/installing-powershell-core-on-macos?view=powershell-6).

@@ -1,0 +1,22 @@
+@launched	0	{"features":{"tests":["results_per_test","task_ids"],"programs":["stdout","executed_lines"]}}
+@line	7	{"depth":0}
+@line	8	{"depth":0,"variables":{"total":"0"}}
+@line	9	{"depth":0,"variables":{"seen":"[]"}}
+@line	11	{"depth":0,"variables":{"i":"1"}}
+@line	3	{"depth":1,"variables":{"number":"1"}}
+@line	4	{"depth":1,"variables":{"doubled":"2"}}
+@line	12	{"depth":0,"variables":{"total":"2"}}
+@line	9	{"depth":0,"variables":{"seen":"[1]"}}
+@line	11	{"depth":0,"variables":{"i":"2"}}
+@line	3	{"depth":1,"variables":{"number":"2"}}
+@line	4	{"depth":1,"variables":{"doubled":"4"}}
+@line	12	{"depth":0,"variables":{"total":"6"}}
+@line	9	{"depth":0,"variables":{"seen":"[1, 2]"}}
+@line	15	{"depth":0,"variables":{"i":"3"}}
+@line	16	{"depth":0,"variables":{"name":"\"maze\""}}
+@line	20	{"depth":0,"variables":{"grow":"<lambda>"}}
+@line	18	{"depth":1}
+@variables	18	{"depth":1,"variables":{"total":"106"}}
+@line	21	{"depth":0,"variables":{"total":"106"}}
+@line	22	{"depth":0}
+@variables	22	{"depth":0,"variables":{"total":"0"}}

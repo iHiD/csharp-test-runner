@@ -7,7 +7,7 @@ set -e
 # The test runner Docker image is built automatically.
 
 # Output:
-# Outputs the diff of the expected calls against the calls that each program made.
+# Outputs the diff of the expected calls and events against the ones that each program sent.
 
 # Example:
 # ./bin/run-program-tests-in-docker.sh

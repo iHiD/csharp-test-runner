@@ -1,4 +1,9 @@
+@launched	0	{"features":{"tests":["results_per_test","task_ids"],"programs":["stdout","executed_lines"]}}
+@line	3	{"depth":0}
 program_started	0
 move	3
+@line	4	{"depth":0}
 move	4
+@line	5	{"depth":0}
 turn_left	5
+@line	6	{"depth":0}

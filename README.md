@@ -68,6 +68,11 @@ The program inherits them, and its library uses them to send each call to the ca
 The program's output, error output and exit code are passed on unchanged.
 If the program doesn't build, the compiler's errors go to the error output and the exit code is 1.
 
+The script first sends the caller a `launched` event on the calls pipe, which lists the runner's features.
+The `programs` group has `stdout`, which means that what the program prints reaches the caller unchanged, and `executed_lines`.
+With `executed_lines`, the program sends each line of `Program.cs` as it runs, with the variables that changed.
+Read [docs/programs/executed_lines.md](docs/programs/executed_lines.md) for the events and how the trace works.
+
 `bin/run-program-tests-in-docker.sh` builds the image and runs each program in `program-tests/` this way, with a stand-in for the caller on the other end of the pipes.
 
 ### Scripts

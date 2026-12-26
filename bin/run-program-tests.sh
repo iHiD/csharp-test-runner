@@ -3,10 +3,10 @@
 # Synopsis:
 # Test bin/run-program.sh by running it against each program in program-tests/,
 # with a stand-in for the caller on the other end of the two named pipes.
-# The stand-in answers every call with "ok".
+# The stand-in answers every call with "ok". An event, which starts with "@", gets no answer.
 
 # Output:
-# Outputs the diff of the expected calls against the calls that the stand-in received.
+# Outputs the diff of the expected calls and events against the ones that the stand-in received.
 
 # Example:
 # ./bin/run-program-tests.sh
@@ -25,7 +25,10 @@ for test_dir in program-tests/*; do
         while IFS= read -r call <&3; do
             [ "${call}" = "end" ] && break
             echo "${call}" >>"${work_dir}/calls.txt"
-            echo "ok" >&4
+            case "${call}" in
+                @*) ;;
+                *) echo "ok" >&4 ;;
+            esac
         done
     ) &
     caller=$!
@@ -37,7 +40,7 @@ for test_dir in program-tests/*; do
     wait "${caller}"
     exec 3>&- 4>&-
 
-    echo "${test_dir_name}: comparing the calls to expected_calls.txt"
+    echo "${test_dir_name}: comparing the calls and events to expected_calls.txt"
     if ! diff "${work_dir}/calls.txt" "${test_dir}/expected_calls.txt"; then
         exit_code=1
     fi

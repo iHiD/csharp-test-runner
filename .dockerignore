@@ -4,6 +4,7 @@
 !shapes
 !bin/build-shapes.sh
 !bin/run-program.sh
+!bin/build-program.sh
 
 !src/Exercism.TestRunner.CSharp
 !src/Exercism.TestRunner.CSharp/AdditionalFiles

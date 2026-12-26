@@ -61,21 +61,26 @@ If the track changes an exercise's `.csproj` (for example to bump a package vers
 
 ## Running a program
 
-`bin/run-program.sh <input-directory>` builds the program in a folder with `dotnet build` and runs it once.
+`bin/build-program.sh <input-directory>` builds the program in a folder once with `dotnet build`.
 The folder holds the program's source files and one project file.
+The built program goes into a `.build` folder inside it.
+If the program builds, the script prints nothing and exits with 0.
+If it doesn't, the compiler's errors go to the error output and the exit code is the build's.
+The build leaves no process running when it ends.
+
+`bin/run-program.sh <input-directory>` runs the built program once, and doesn't build.
 The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named pipes before it starts the script.
 The program inherits them, and its library uses them to send each call to the caller and read the reply.
-The script copies the folder to `/tmp` and builds the copy, so the input folder is only read.
-It leaves no process running when it ends.
 The program's output, error output and exit code are passed on unchanged.
-If the program doesn't build, the compiler's errors go to the error output and the exit code is 1.
+A caller that runs one program several times calls `build-program.sh` once and `run-program.sh` each time.
 
-The script first sends the caller a `launched` event on the calls pipe, which lists the runner's features.
+`run-program.sh` first sends the caller a `launched` event on the calls pipe, which lists the runner's features.
 The `programs` group has `stdout`, which means that what the program prints reaches the caller unchanged, and `executed_lines`.
 With `executed_lines`, the program sends each line of `Program.cs` as it runs, with the variables that changed.
+`build-program.sh` prepares that: it rewrites the compiled program straight after the compiler runs.
 Read [docs/programs/executed_lines.md](docs/programs/executed_lines.md) for the events and how the trace works.
 
-`bin/run-program-tests-in-docker.sh` builds the image and runs each program in `program-tests/` this way, with a stand-in for the caller on the other end of the pipes.
+`bin/run-program-tests-in-docker.sh` builds the image and tests both scripts on each program in `program-tests/`, with a stand-in for the caller on the other end of the pipes.
 
 ### Scripts
 

@@ -1,6 +1,6 @@
 # Program runs: `executed_lines`
 
-When `bin/run-program.sh` runs a program, the caller is told each line of `Program.cs` as it runs.
+When `bin/run-program.sh` runs a program built by `bin/build-program.sh`, the caller is told each line of `Program.cs` as it runs.
 A caller can use the lines to play the run back one line at a time.
 
 ## The events
@@ -11,7 +11,7 @@ Calls and events share one pipe, so the caller reads them in the order they happ
 
 | Event | When | JSON |
 |---|---|---|
-| `@launched` | Once, before the program is built | `features`, with what the runner can do in a test run (`tests`) and in a program run (`programs`) |
+| `@launched` | Once, before the program starts | `features`, with what the runner can do in a test run (`tests`) and in a program run (`programs`) |
 | `@line` | Before each line runs | `depth`, and `variables` if any changed |
 | `@variables` | When a method returns, if its last line changed a variable | `depth` and `variables` |
 | `@lines_stopped` | After 10,000 `@line` events | None |
@@ -61,7 +61,7 @@ move	6
 .NET has no hook that calls you on every line.
 A compiled program comes with debug information, which marks the instruction where each statement begins and names the local variables.
 
-1. `bin/run-program.sh` adds `line-trace/LineTrace.targets` to the build of the program.
+1. `bin/build-program.sh` adds `line-trace/LineTrace.targets` to the build of the program.
 2. Straight after the compiler runs, that file runs the rewriter (`src/LineTrace/Rewriter`).
    The rewriter opens the compiled assembly and its debug information with the Mono.Cecil library.
    In every method that comes from `Program.cs` it inserts a call at the start of the method, calls at each mark, and calls before each return.

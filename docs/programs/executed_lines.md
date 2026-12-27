@@ -29,12 +29,10 @@ Calls and events share one pipe, so the caller reads them in the order they happ
 For example, this program:
 
 ```csharp
-using static Maze;
-
 var steps = 0;
 for (var i = 0; i < 2; i++)
 {
-    Move();
+    Maze.Move();
     steps += 1;
 }
 ```
@@ -43,23 +41,23 @@ sends these lines:
 
 ```
 @launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines
-@line_started	3
-@variable_changed	3	steps	0
+@line_started	1
+@variable_changed	1	steps	0
+@line_started	2
+@variable_changed	2	i	0
 @line_started	4
-@variable_changed	4	i	0
-@line_started	6
 program_started	0
-move	6
-@line_started	7
-@variable_changed	7	steps	1
+move	4
+@line_started	5
+@variable_changed	5	steps	1
+@line_started	2
+@variable_changed	2	i	1
 @line_started	4
-@variable_changed	4	i	1
-@line_started	6
-move	6
-@line_started	7
-@variable_changed	7	steps	2
-@line_started	4
-@variable_changed	4	i	2
+move	4
+@line_started	5
+@variable_changed	5	steps	2
+@line_started	2
+@variable_changed	2	i	2
 ```
 
 ## How it works

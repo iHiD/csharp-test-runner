@@ -1,6 +1,4 @@
-using static Maze;
-
-Move();
-Move();
-TurnLeft();
+Maze.Move();
+Maze.Move();
+Maze.TurnLeft();
 Console.WriteLine("Done");

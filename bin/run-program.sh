@@ -12,6 +12,10 @@
 
 # Output:
 # The program's output, error output and exit code.
+# The script and the program also send events to the caller on the calls pipe.
+# The first is "launched", which lists the runner's features.
+# The program then sends "line_started" for each line of Program.cs that it runs, and
+# "variable_changed" for each variable a line changes (see docs/programs/executed_lines.md).
 
 # Example:
 # INTEROP_CALLS=/tmp/calls INTEROP_REPLIES=/tmp/replies ./bin/run-program.sh path/to/program/folder/
@@ -26,6 +30,12 @@ cd "$1" || exit 1
 if [ ! -f .build/program.dll ]; then
     echo "No built program found in $1. Run bin/build-program.sh first." >&2
     exit 1
+fi
+
+# The pipe stays open from here until the program ends, so the caller never sees it close in between
+if [ -n "${INTEROP_CALLS}" ]; then
+    exec 3>"${INTEROP_CALLS}"
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' >&3
 fi
 
 exec dotnet .build/program.dll

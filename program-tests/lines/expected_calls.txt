@@ -1,0 +1,42 @@
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines
+@line_started	7
+@variable_changed	7	total	0
+@line_started	8
+@variable_changed	8	seen	[]
+@line_started	9
+@variable_changed	9	i	1
+@line_started	11
+@line_started	3
+@variable_changed	3	number	1
+@variable_changed	3	doubled	2
+@line_started	4
+@variable_changed	11	total	2
+@line_started	12
+@variable_changed	12	seen	[1]
+@line_started	9
+@variable_changed	9	i	2
+@line_started	11
+@line_started	3
+@variable_changed	3	number	2
+@variable_changed	3	doubled	4
+@line_started	4
+@variable_changed	11	total	6
+@line_started	12
+@variable_changed	12	seen	[1, 2]
+@line_started	9
+@variable_changed	9	i	3
+@line_started	15
+@variable_changed	15	name	"maze"
+@line_started	16
+@variable_changed	16	grow	<lambda>
+@line_started	20
+@line_started	18
+@variable_changed	18	total	106
+@variable_changed	20	total	106
+@line_started	21
+@line_started	22
+@variable_changed	22	total	0
+@line_started	23
+@variable_changed	23	tab	'\t'
+@line_started	24
+@variable_changed	24	path	"C:\\\\maze"

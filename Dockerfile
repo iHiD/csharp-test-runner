@@ -41,6 +41,13 @@ RUN dotnet restore -a $TARGETARCH
 COPY src/Exercism.TestRunner.CSharp/ ./
 RUN dotnet publish -a $TARGETARCH --output /opt/test-runner --no-restore
 
+# Build the two parts of the line trace for bin/run-program.sh: the tool that rewrites a compiled program
+# so that it reports each line it runs, and the library that the rewritten program calls
+COPY src/LineTrace/ /line-trace/
+RUN dotnet publish /line-trace/Rewriter --output /opt/test-runner/line-trace && \
+    dotnet publish /line-trace/Runtime --output /opt/test-runner/line-trace && \
+    cp /line-trace/LineTrace.targets /opt/test-runner/line-trace/
+
 # Slim the pre-installed NuGet cache before it is copied into the runtime image.
 # Restore from the global packages folder uses the extracted files, so the .nupkg
 # archives and foreign-platform Capstone natives (a BenchmarkDotNet disassembly

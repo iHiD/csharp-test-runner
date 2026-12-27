@@ -8,6 +8,7 @@
 
 # Output:
 # Nothing if the program builds. The built program is left in the folder's .build folder.
+# It is rewritten so that it reports each line of Program.cs as it runs (see docs/programs/executed_lines.md).
 # If the program doesn't build, the compiler's errors go to the error output and the exit code is the build's.
 
 # Example:
@@ -17,6 +18,8 @@ if [ "$#" -lt 1 ]; then
     echo "usage: ./bin/build-program.sh path/to/program/folder/" >&2
     exit 1
 fi
+
+line_trace_dir="$(cd "$(dirname "$0")/.." && pwd)/line-trace"
 
 cd "$1" || exit 1
 
@@ -31,8 +34,12 @@ fi
 export MSBUILDDISABLENODEREUSE=1
 export DOTNET_CLI_USE_MSBUILD_SERVER=0
 
+# The extra targets file makes the build rewrite the compiled program, so that it reports each line of Program.cs
+source_file="$(pwd -P)/Program.cs"
 build_output=$(dotnet build "${project}" --nologo --verbosity quiet --output .build \
-    -p:AssemblyName=program -p:UseSharedCompilation=false 2>&1)
+    -p:AssemblyName=program -p:UseSharedCompilation=false \
+    -p:CustomAfterMicrosoftCommonTargets="${line_trace_dir}/LineTrace.targets" \
+    -p:LineTraceFile="${source_file}" -p:LineTraceFileName="${source_file}" 2>&1)
 build_exit_code=$?
 
 if [ "${build_exit_code}" -ne 0 ]; then

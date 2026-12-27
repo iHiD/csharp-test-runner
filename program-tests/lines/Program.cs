@@ -20,3 +20,5 @@ Action grow = () =>
 grow();
 Console.WriteLine($"{name} {total}");
 total = 0;
+var tab = '\t';
+var path = @"C:\maze";

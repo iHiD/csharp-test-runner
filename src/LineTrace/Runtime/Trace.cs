@@ -11,12 +11,14 @@ public sealed class Frame
     internal bool Muted;
     internal readonly Dictionary<string, string> Seen = new();
     internal readonly Dictionary<string, object> Values = new();
-    internal Dictionary<string, string> Changes = new();
+    // What the method's parameters hold, until its first line has started.
+    internal List<(string Name, string Text)>? Waiting = new();
 }
 
 // The rewriter inserts calls to these methods into the student's compiled code.
-// Each line is sent to the caller as it starts, on the pipe that carries the program's calls,
-// so the caller reads lines and calls in the order they happened.
+// Each line is sent to the caller as it starts, and each change to a variable as soon as it is seen,
+// on the pipe that carries the program's calls. So the caller reads lines, changes and calls in the
+// order they happened. An event is one line of tab-separated fields.
 public static class Trace
 {
     const int LineLimit = 10_000;
@@ -65,7 +67,10 @@ public static class Trace
         var text = Format.Value(value);
         if (frame.Seen.TryGetValue(name, out var seen) && seen == text) return;
         frame.Seen[name] = text;
-        frame.Changes[name] = text;
+        // A change is seen at the next place a line begins, or just before the method returns,
+        // and it belongs to the line that was running until then.
+        if (frame.Waiting is { } waiting) waiting.Add((name, text));
+        else lock (Lock) Changed(frame.Line, name, text);
     }
 
     // A variable that a lambda shares with the method around it. The lambda reports it
@@ -77,7 +82,6 @@ public static class Trace
         else frame.Seen[name] = Format.Value(value);
     }
 
-    // The event for a line carries the variables changed since the last line of the same method call.
     public static void Line(Frame frame, int line)
     {
         if (Off || frame.Muted || Formatting) return;
@@ -94,30 +98,27 @@ public static class Trace
             }
             frame.Line = line;
             last = frame;
-            Write("line", frame);
+            Write($"@line_started\t{line}");
+            // The parameters are reported on the method's first line.
+            if (frame.Waiting is not { } waiting) return;
+            frame.Waiting = null;
+            foreach (var (name, text) in waiting) Changed(line, name, text);
         }
     }
 
-    // No line follows a method's last one, so the variables that it changed get an event of their own.
     public static void Leave(Frame frame)
     {
         if (frame.Muted) return;
         current = frame.Parent;
         last = null;
-        if (Off || frame.Changes.Count == 0) return;
-        lock (Lock) Write("variables", frame);
     }
 
-    static void Write(string type, Frame frame)
-    {
-        var text = new StringBuilder($"@{type}\t{frame.Line}\t{{\"depth\":{frame.Depth}");
-        if (frame.Changes.Count > 0)
-        {
-            text.Append(",\"variables\":{").AppendJoin(',', frame.Changes.Select(v => $"{Format.Json(v.Key)}:{Format.Json(v.Value)}")).Append('}');
-            frame.Changes = new();
-        }
-        Write(text.Append('}').ToString());
-    }
+    static void Changed(int line, string name, string text) =>
+        Write($"@variable_changed\t{line}\t{Escape(name)}\t{Escape(text)}");
+
+    // A tab or a new line inside a field would end the field or the event.
+    static string Escape(string field) =>
+        field.Replace("\\", "\\\\").Replace("\t", "\\t").Replace("\n", "\\n").Replace("\r", "\\r");
 
     static void Write(string text) => Out!.Write(Encoding.UTF8.GetBytes(text + "\n"));
 

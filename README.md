@@ -76,7 +76,7 @@ A caller that runs one program several times calls `build-program.sh` once and `
 
 `run-program.sh` first sends the caller a `launched` event on the calls pipe, which lists the runner's features.
 The `programs` group has `stdout`, which means that what the program prints reaches the caller unchanged, and `executed_lines`.
-With `executed_lines`, the program sends each line of `Program.cs` as it runs, with the variables that changed.
+With `executed_lines`, the program sends a `line_started` event for each line of `Program.cs` as it runs, and a `variable_changed` event for each variable that a line changed.
 `build-program.sh` prepares that: it rewrites the compiled program straight after the compiler runs.
 Read [docs/programs/executed_lines.md](docs/programs/executed_lines.md) for the events and how the trace works.
 

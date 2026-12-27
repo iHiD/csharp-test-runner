@@ -74,7 +74,44 @@ The program inherits them, and its library uses them to send each call to the ca
 The program's output, error output and exit code are passed on unchanged.
 A caller that runs one program several times calls `build-program.sh` once and `run-program.sh` each time.
 
-`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids` and `programs.stdout`, separated by tabs.
+`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `tests.task_ids`, `programs.stdout` and `programs.structured_errors`, separated by tabs.
+
+### Errors (`programs.structured_errors`)
+
+When the program doesn't build, `bin/build-program.sh` sends an `@error_raised` event for each error.
+When the program stops with an exception that nothing caught, `bin/run-program.sh` sends one.
+The event's fields are the kind, the line, the type and the message, then pairs of a name and a value.
+Each field is escaped, so a tab is written `\t`, a new line `\n` and a backslash `\\`.
+
+| Field | Build error | Exception |
+|---|---|---|
+| kind | `compile` | `runtime` |
+| line | The line the compiler names | The innermost line of `Program.cs` in the stack trace, or empty |
+| type | The compiler's code, such as `CS0103` | The exception's type, such as `System.IndexOutOfRangeException` |
+| message | The compiler's message | The exception's message, with any inner exception after it |
+| `file` | The file the compiler names | `Program.cs`, when the line is known |
+| `start_column` | The column the compiler names, counted from 1 | Not sent |
+| `raw` | The line MSBuild printed for this error | The exception and its stack trace, as .NET printed them |
+
+After an exception, the script sends an `@error_frame_added` event for each place in `Program.cs` in the stack trace, innermost first.
+Its fields are the line, the file and the method.
+A local function of the top-level statements is named as it is written, and the top-level statements themselves are `Main`.
+
+```
+@error_raised	compile	1	CS0103	The name 'Jump' does not exist in the current context	file	Program.cs	start_column	1	raw	Program.cs(1,1): error CS0103: ...
+@error_raised	compile	2	CS0029	Cannot implicitly convert type 'string' to 'int'	file	Program.cs	start_column	13	raw	Program.cs(2,13): error CS0029: ...
+```
+
+```
+@error_raised	runtime	6	System.IndexOutOfRangeException	Index was outside the bounds of the array.	file	Program.cs	raw	Unhandled exception. ...
+@error_frame_added	6	Program.cs	First
+@error_frame_added	11	Program.cs	Count
+@error_frame_added	2	Program.cs	Main
+```
+
+[bin/program_errors.awk](bin/program_errors.awk) reads the errors from MSBuild's error lines and from the stack trace that .NET prints.
+Paths in `raw` leave out the folder the program is in.
+A program that the caller stops, or that its library stops after a failed call, sends no error.
 
 `bin/run-program-tests-in-docker.sh` builds the image and tests both scripts on each program in `program-tests/`, with a stand-in for the caller on the other end of the pipes.
 

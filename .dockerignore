@@ -8,8 +8,11 @@
 
 !src/Exercism.TestRunner.CSharp
 !src/Exercism.TestRunner.CSharp/AdditionalFiles
+!src/LineTrace
 src/Exercism.TestRunner.CSharp/bin
 src/Exercism.TestRunner.CSharp/obj
+src/LineTrace/*/bin
+src/LineTrace/*/obj
 .appends
 .git
 .github

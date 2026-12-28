@@ -12,6 +12,10 @@
 
 # Output:
 # The program's output, error output and exit code.
+# The script and the program also send events to the caller on the calls pipe.
+# The first is "launched", which lists the runner's features.
+# The program then sends "line_started" for each line of Program.cs that it runs, and
+# "variable_changed" for each variable a line changes (see docs/programs/executed_lines.md).
 
 # Example:
 # INTEROP_CALLS=/tmp/calls INTEROP_REPLIES=/tmp/replies ./bin/run-program.sh path/to/program/folder/
@@ -25,7 +29,7 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\n' >&9
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' >&9
 fi
 
 cd "$1" || exit 1

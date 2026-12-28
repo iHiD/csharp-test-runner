@@ -6,6 +6,9 @@
 !bin/run-program.sh
 !bin/build-program.sh
 !bin/program_errors.awk
+!stdout-per-line
+stdout-per-line/**/bin
+stdout-per-line/**/obj
 
 !src/Exercism.TestRunner.CSharp
 !src/Exercism.TestRunner.CSharp/AdditionalFiles

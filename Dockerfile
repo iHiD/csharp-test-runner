@@ -48,6 +48,10 @@ RUN dotnet publish /line-trace/Rewriter --output /opt/test-runner/line-trace && 
     dotnet publish /line-trace/Runtime --output /opt/test-runner/line-trace && \
     cp /line-trace/LineTrace.targets /opt/test-runner/line-trace/
 
+# Build the startup hook that sends each print with its line (see docs/programs/stdout_per_line.md)
+COPY stdout-per-line/StartupHook/ /stdout-per-line/
+RUN dotnet build /stdout-per-line --configuration release --output /opt/stdout-per-line
+
 # Slim the pre-installed NuGet cache before it is copied into the runtime image.
 # Restore from the global packages folder uses the extracted files, so the .nupkg
 # archives and foreign-platform Capstone natives (a BenchmarkDotNet disassembly
@@ -84,5 +88,7 @@ RUN --mount=type=bind,from=build,source=/crossgen2,target=/crossgen2 \
     --mount=type=bind,source=shapes,target=/tmp/shapes \
     --mount=type=bind,source=bin/build-shapes.sh,target=/tmp/build-shapes.sh \
     cp -R /tmp/shapes shapes && sh /tmp/build-shapes.sh
+
+COPY --from=build /opt/stdout-per-line/ stdout-per-line/
 
 ENTRYPOINT ["sh", "/opt/test-runner/bin/run.sh"]
